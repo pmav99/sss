@@ -1,0 +1,120 @@
+target-version = "py314"
+cache-dir = "tmp/ruff"
+line-length = 108
+indent-width = 4
+preview = false
+unsafe-fixes = false
+
+extend-exclude = [
+    ".venv",
+    "build",
+    "dist",
+    "generated",
+]
+
+[lint]
+select = [
+    "A",      # flake8-builtins
+    # "AIR",  # Airflow-specific rules
+    "ANN",  # Type annotation requirements
+    "ARG",  # Unused function arguments
+    "ASYNC",  # Async code correctness
+    "B",      # flake8-bugbear
+    # "BLE",  # Blind exception handling
+    "C4",     # Comprehension improvements
+    "C90",  # McCabe complexity
+    # "COM",  # Comma formatting (formatter conflicts)
+    # "CPY",  # Copyright notices
+    "D",      # Docstring conventions
+    # "DJ",   # Django-specific rules
+    # "DOC",  # Docstring argument/return validation
+    "DTZ",    # Timezone-aware datetime usage
+    "E",      # pycodestyle errors
+    # "EM",   # Exception message conventions
+    # "ERA",  # Commented-out code
+    # "EXE",  # Executable file conventions
+    "F",      # Pyflakes
+    # "FA",   # Future annotations
+    # "FAST", # FastAPI-specific rules
+    # "FBT",  # Boolean positional arguments
+    # "FIX",  # FIXME/TODO comment enforcement
+    # "FLY",  # f-string conversion
+    # "FURB", # Refactoring and modernization
+    # "G",    # Logging format strings
+    "I",    # Import sorting
+    "ICN",  # Import naming conventions
+    # "INP",  # Implicit namespace packages
+    # "INT",  # Internationalization/gettext
+    # "ISC",  # Implicit string concatenation (potential conflicts)
+    # "LOG",  # Logging best practices
+    # "N",    # PEP 8 naming conventions
+    "NPY",  # NumPy-specific rules
+    "PD",   # pandas-specific rules
+    # "PERF", # Performance improvements
+    "PGH",  # Type-ignore and noqa hygiene
+    "PIE",    # Miscellaneous code improvements
+    # "PL",   # Pylint conventions and correctness
+    "PT",     # pytest style
+    "PTH",  # Prefer pathlib over os.path
+    # "PYI",  # Type stub conventions
+    # "Q",    # Quote formatting (formatter conflicts)
+    # "RET",  # Return statement improvements
+    # "RSE",  # Raise statement improvements
+    "RUF",    # Ruff-specific rules
+    "S",      # Security checks (flake8-bandit)
+    "SIM",    # Code simplification
+    # "SLF",  # Private member access
+    # "SLOT", # __slots__ usage
+    # "T10",  # Debugger statements
+    # "T20",  # print/pprint statements
+    # "TC",   # Type-checking-only imports
+    # "TD",   # TODO comment conventions
+    # "TID",  # Import restrictions and conventions
+    # "TRY",  # Exception handling improvements
+    "UP",     # Python syntax modernization
+    "W",      # pycodestyle warnings
+    # "YTT",  # Python version compatibility checks
+]
+
+# Rules incompatible with Ruff's formatter,
+# or not reliably enforced by automatic formatting.
+ignore = [
+    "E111",
+    "E114",
+    "E117",
+    "E501",
+    "W191",
+    "D203",
+    "D206",
+    "D300",
+]
+
+# Preserve Flake8 WPS suppressions; flake8-noqa checks whether they are needed.
+external = ["WPS"]
+
+[lint.pydocstyle]
+convention = "google"
+
+[lint.per-file-ignores]
+"**/tests/**/*.py" = [
+    "ARG001",  # Pytest fixtures often look unused.
+    "D",       # Don't require test docstrings
+    "S101",    # Allow assert in tests
+]
+# The manager runs fixed tools with argument lists, never through a shell.
+"dev/implementation/commands.py" = ["S603"]
+# Keep the CLI package initializer empty.
+"dev/management/management/__init__.py" = ["D104"]
+# Epic commands run the GitHub CLI with an argument list, never through a shell.
+"dev/management/management/_epic_github.py" = ["S603"]
+# Workspace setup runs a packaged Bash script with an argument list.
+"dev/management/management/_workspace_commands.py" = ["S603", "S607"]
+# The CLI tests run fixed executables with argument lists, never through a shell.
+"dev/management/tests/test_cli.py" = ["S603", "S607"]
+
+[format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+skip-magic-trailing-comma = false
+docstring-code-format = true

@@ -1,0 +1,36 @@
+{
+  "typeCheckingMode": "all",
+  "exclude": [
+    "**/node_modules",
+    "**/__pycache__",
+    "**/.*",
+    "dist",
+    "tmp",
+    "workspaces"
+  ],
+  "reportAny": true,
+  "reportIgnoreCommentWithoutRule": true,
+  "reportUnusedCallResult": "none",
+  "venvPath": ".pixi/envs",
+  "venv": "default",
+  "extraPaths": ["apps/*", "dev", "libs/*"],
+  "executionEnvironments": [{"root": "dev/management"}],
+  "allowedUntypedLibraries": [
+    "cartopy",
+    "cartopy.crs",
+    "cdsapi",
+    "cfgrib",
+    "copernicusmarine",
+    "geoviews",
+    "holoviews",
+    "hvplot",
+    "igraph",
+    "mir",
+    "numba",
+    "osgeo",
+    "panel",
+    "pyproj",
+    "vtk",
+    "xugrid"
+  ]
+}

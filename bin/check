@@ -1,0 +1,148 @@
+#!/bin/sh
+set -eu
+
+usage() {
+    printf '%s\n' \
+        "Usage: $0 <check> <path> [args...]" \
+        "       $0 revision" \
+        "" \
+        "Checks for a path:" \
+        "  cov               Run coverage for the path tests directory." \
+        "  fix               Apply ruff fixes and formatting." \
+        "  verify            Record the revision and run lint, format, type checks, and tests." \
+        "  fix-and-verify    Run fix, then verify." \
+        "  lint              Run ruff check without applying fixes." \
+        "  flake8            Run flake8 with WPS and MCC2 rules." \
+        "  format            Check formatting with ruff." \
+        "  basedpyright      Run basedpyright type checking." \
+        "" \
+        "Without a path:" \
+        "  revision          Snapshot the working copy and print its full commit ID."
+}
+
+require_path() {
+    if ! test "$1" "$2"; then
+        echo "Invalid path: $2" >&2
+        exit 1
+    fi
+}
+
+shell_quote() {
+    printf "'"
+    printf '%s' "$1" | sed "s/'/'\\\\''/g"
+    printf "'"
+}
+
+fix_path() {
+    require_path -e "$1"
+    ruff check --fix-only --show-fixes "$1"
+    ruff format --check --output-format concise "$1" || ruff format "$1"
+}
+
+find_tests_dir() {
+    if [ -d "$1/tests" ]; then
+        printf '%s\n' "$1/tests"
+        return 0
+    fi
+    sibling=$(dirname "$1")/tests
+    if [ -d "$sibling" ]; then
+        printf '%s\n' "$sibling"
+    fi
+    return 0
+}
+
+check_target() {
+    if [ ! -f "$1" ] && [ ! -d "$1" ]; then
+        echo "Invalid path: $1" >&2
+        exit 1
+    fi
+    target_tests=$(find_tests_dir "$1")
+    shift
+    if [ "$#" -ne 0 ] && [ -z "$target_tests" ]; then
+        echo "Unexpected test arguments without a tests directory: $*" >&2
+        exit 2
+    fi
+}
+
+run_tests() {
+    check_target "$@"
+    if [ -z "$target_tests" ]; then
+        echo "No tests directory for: $1" >&2
+        exit 2
+    fi
+    source_path=$1
+    shift
+    if [ -f "$source_path" ]; then
+        exec pytest --trim "$target_tests" "$@"
+    fi
+    coverage_source=$(basename "$source_path")
+    # Under runbox, keep each command's coverage data next to its log.
+    if [ -n "${RUNBOX_RUN_DIR-}" ]; then
+        export COVERAGE_FILE="$RUNBOX_RUN_DIR/$RUNBOX_NAME.coverage"
+    fi
+    exec pytest --trim "--cov=$coverage_source" "$target_tests" "$@"
+}
+
+verify() {
+    check_target "$@"
+    target=$1
+    quoted_check=$(shell_quote "$0")
+    quoted_path=$(shell_quote "$target")
+    shift
+    tests_command=
+    if [ -n "$target_tests" ]; then
+        tests_command="$quoted_check cov $quoted_path"
+        for arg do
+            tests_command="$tests_command $(shell_quote "$arg")"
+        done
+    fi
+    commit_id=$("$0" revision)
+    set -- \
+        --run "revision=printf '%s\\n' $(shell_quote "$commit_id")" \
+        --run "lint=$quoted_check lint $quoted_path" \
+        --run "flake8=$quoted_check flake8 $quoted_path" \
+        --run "format=$quoted_check format $quoted_path" \
+        --run "basedpyright=$quoted_check basedpyright $quoted_path"
+    if [ -n "$tests_command" ]; then
+        set -- "$@" --run "tests=$tests_command"
+    fi
+    exec runbox --paths abs "$@"
+}
+
+qa() {
+    check_target "$@"
+    fix_path "$1"
+    verify "$@"
+}
+
+case "${1-}" in
+    '') usage >&2; exit 2 ;;
+    -h|--help) usage; exit 0 ;;
+    revision)
+        if [ "$#" -ne 1 ]; then
+            usage >&2
+            exit 2
+        fi
+        exec jj --no-pager --color never log -r @ --no-graph -T 'commit_id ++ "\n"'
+        ;;
+esac
+check=$1
+shift
+if [ "$#" -lt 1 ]; then
+    usage >&2
+    exit 2
+fi
+path=$1
+shift
+
+case "$check" in
+    cov) run_tests "$path" "$@" ;;
+    fix) fix_path "$path" "$@" ;;
+    verify) verify "$path" "$@" ;;
+    fix-and-verify) qa "$path" "$@" ;;
+    lint) exec ruff check --no-fix --output-format concise "$path" "$@" ;;
+    flake8) exec flake8 --select=WPS,MCC2,NQA "$path" "$@" ;;
+    format) exec ruff format --check "$path" "$@" ;;
+    basedpyright) exec basedpyright "$path" "$@" ;;
+    *) echo "Unknown check: $check" >&2; exit 2 ;;
+esac

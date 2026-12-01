@@ -1,0 +1,42 @@
+[run]
+branch = true
+relative_files = true
+patch = ["subprocess"]
+concurrency = ["multiprocessing"]
+sigterm = true
+
+[report]
+show_missing = true
+skip_covered = true
+exclude_also = [
+    # Don't complain about missing debug-only code:
+    '^[ \t]*def __repr__\(',
+    '^[ \t]*if self\.debug:',
+    '^[ \t]*if settings\.DEBUG:',
+
+    # Don't complain if tests don't hit defensive assertion code:
+    '^[ \t]*raise AssertionError',
+    '^[ \t]*raise NotImplementedError',
+    '^[ \t]*assert False\b',
+    '^[ \t]*assert_never\(',
+
+    # Don't complain if non-runnable code isn't run:
+    '^[ \t]*if 0:',
+    '^[ \t]*if __name__ == .__main__.:',
+
+    '^[ \t]*if TYPE_CHECKING:',
+    '^[ \t]*if T\.TYPE_CHECKING:',
+    '^[ \t]*if ty\.TYPE_CHECKING:',
+    '^[ \t]*if typing\.TYPE_CHECKING:',
+
+    # Don't complain about abstract methods, they aren't run:
+    '^[ \t]*class .*\bProtocol\b',
+    '^[ \t]*@(abc\.)?abstractmethod',
+
+    # Comments to turn coverage on and off:
+    'no cover: start(?s:.)*?no cover: stop',
+
+    # Comments that exclude an entire file:
+    '\A(?s:.*# pragma: exclude file.*)\Z',
+]
+fail_under = 100

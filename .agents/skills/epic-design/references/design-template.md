@@ -1,0 +1,1 @@
+Use the [design document template and table contract](../../../../suggested_workflow.md#design-document-template). Copy only its Markdown template block. Apply its **Before `propose`** checks before handing off the draft.

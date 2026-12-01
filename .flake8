@@ -1,0 +1,44 @@
+[flake8]
+# Limit flake8 workers. runbox runs other tools at the same time.
+jobs = 4
+# WPS218. Ruff S101 allows assert only in tests, so this limit affects only tests.
+max-asserts = 10
+# WPS118
+max-name-length = 60
+# WPS210
+max-local-variables = 10
+# WPS211
+max-arguments = 6
+# WPS202
+max-module-members = 12
+# WPS214
+max-methods = 10
+# WPS221
+max-line-complexity = 16
+# WPS236 so that it is aligned with WPS227
+max-tuple-unpack-length = 5
+# flake8-multiline-conditionals-comprehensions. The plugin enables only
+# some MCC2 checks by default. This list enables all of them.
+select_mcc2 =
+    # Several `for` parts of a comprehension on one line.
+    #MCC200,
+    # Parts of a comprehension (element, `for`, `if`) share a line.
+    MCC201,
+    # More than one `if` filter in a comprehension.
+    MCC202,
+    # Comprehension that spans several lines.
+    MCC203,
+    # Comprehension that fits on one line.
+    # MCC204,
+    # Parts of a conditional expression share a line.
+    MCC220,
+    # Conditional expression in an assignment without parentheses.
+    MCC221,
+    # Nested conditional expressions.
+    MCC222,
+    # Conditional expression that spans several lines.
+    MCC223,
+    # Conditional expression that fits on one line.
+    MCC224,
+    # Any conditional expression.
+    MCC225,
